@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JS Mart Courier</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+body{background:#000;color:#fff}
+.top{padding:14px;display:flex;gap:8px;position:sticky;top:0;background:#000;z-index:10}
+.top button{flex:1;padding:12px;border:1px solid #ff0000;border-radius:12px;background:#111;color:#fff;font-weight:700;box-shadow:0 0 12px #ff000055}
+.top button.on{background:#ff0000;color:#fff;box-shadow:0 0 16px #ff0000aa}
+.panel{display:none;padding:0 14px 20px}
+.panel.on{display:block}
+.sub{padding:12px;display:flex;gap:8px}
+.sub button{flex:1;padding:11px;border:1px solid #ff0000;border-radius:12px;background:#111;color:#fff;font-weight:700}
+.sub button.on{background:#ff0000;color:#fff;box-shadow:0 0 14px #ff0000aa}
+.card{background:#0d0d0d;color:#fff;border:1.5px solid #ff0000;border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:0 0 18px #ff000066;overflow:hidden}
+.grad{background:#000;color:#fff;border:2px solid #ff0000;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 0 20px #ff000088}
+.grad h2{font-size:22px}
+.grad p{font-size:13px;opacity:.9;margin-top:4px}
+.badge{background:#ff0000;color:#fff;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;float:right;box-shadow:0 0 10px #ff0000aa}
+.row{display:flex;gap:12px;margin-top:12px}
+.row div{flex:1;background:#1a1a1a;border:1px solid #ff000055;border-radius:12px;padding:10px}
+.btn{width:100%;padding:14px;border:1.5px solid #ff0000;border-radius:14px;background:#000;color:#fff;font-size:16px;font-weight:700;margin-top:12px;box-shadow:0 0 12px #ff000055}
+.btn-blue{background:#ff0000;color:#fff;box-shadow:0 0 16px #ff0000aa}
+.btn-green{background:#fff;color:#000;border-color:#fff}
+.btn-nav{background:#ff0000;color:#fff;font-size:17px;padding:16px;box-shadow:0 0 18px #ff0000aa}
+.btn:disabled{opacity:.6;pointer-events:none}
+button:disabled{opacity:.6;pointer-events:none}
+.map{height:300px;border-radius:16px;overflow:hidden;margin-top:10px;border:1.5px solid #ff0000;background:#111;box-shadow:0 0 14px #ff000066}
+.map iframe{width:100%;height:100%;border:0}
+.timeline{margin-top:12px}
+.timeline div{display:flex;gap:10px;margin-bottom:12px}
+.dot{width:26px;height:26px;border-radius:50%;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.dot.done{background:#ff0000;color:#fff;box-shadow:0 0 10px #ff0000aa}
+.dot.now{background:#fff;color:#ff0000}
+.scanbox{height:280px;background:#000;border:1.5px solid #ff0000;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 0 16px #ff000066}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:200px;height:200px;border:3px solid #ff0000;border-radius:16px;pointer-events:none;z-index:2;box-shadow:0 0 16px #ff0000aa}
+.frame:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#ff0000;box-shadow:0 0 12px #ff0000}
+input{width:100%;padding:14px;border:1px solid #ff000088;border-radius:14px;font-size:16px;margin-top:10px;outline:none;background:#111;color:#fff}
+input::placeholder{color:#999}
+select{width:100%;padding:14px;border:1px solid #ff000088;border-radius:14px;font-size:16px;margin-top:10px;outline:none;background:#111;color:#fff}
+small{color:#bbb}
+label{color:#bbb}
+.routeBox{display:flex;gap:8px;margin-top:10px}
+.routeBox div{flex:1;background:#1a1a1a;border:1px solid #ff000055;border-radius:12px;padding:10px;text-align:center}
+.routeBox b{font-size:16px;color:#ff2222}
+.routeBox small{display:block;color:#bbb;font-size:11px}
+.locBar{background:#0d0d0d;border:1.5px solid #ff0000;border-radius:12px;padding:10px 12px;margin:0 14px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;box-shadow:0 0 14px #ff000066}
+.locBar span{color:#ff2222}
+.callRow{display:flex;gap:8px;margin-top:10px}
+.callRow a{flex:1;padding:13px;border-radius:12px;font-weight:800;font-size:14px;text-align:center;text-decoration:none;color:#fff;display:block}
+.callCall{background:#ff0000;box-shadow:0 0 12px #ff000088}
+.callWa{background:#25D366}
+#navScreen{display:none;position:fixed;inset:0;background:#000;color:#fff;z-index:100;flex-direction:column}
+#navScreen.on{display:flex}
+.navTop{background:#000;padding:12px 14px;display:flex;gap:12px;align-items:center;border-bottom:1.5px solid #ff0000;box-shadow:0 0 14px #ff000066}
+.navTop h2{font-size:20px}
+.navTop p{font-size:13px;color:#ccc}
+#navMapWrap{flex:1;width:100%;background:#111}
+#navMapWrap iframe{width:100%;height:100%;border:0}
+.navBottom{background:#000;padding:14px;border-top:1.5px solid #ff0000;box-shadow:0 0 14px #ff000066}
+.navBottom .bigBtns{display:flex;gap:8px;margin-top:10px}
+.navBottom .bigBtns button{flex:1;padding:14px;border:1px solid #ff0000;border-radius:12px;font-weight:700;font-size:15px}
+.modeRow{display:flex;gap:8px;margin-top:10px}
+.modeRow button{flex:1;padding:11px;border:1px solid #ff000088;border-radius:24px;background:#111;color:#fff;font-weight:700}
+.modeRow button.on{background:#ff0000;color:#fff;border-color:#ff0000;box-shadow:0 0 12px #ff0000aa}
+.authPage{display:none;padding:20px 14px}
+.authPage.on{display:block}
+.stepBox{display:none}
+.stepBox.on{display:block}
+.logoBox{width:84px;height:84px;margin:0 auto;border-radius:20px;background:#000;border:2px solid #ff0000;box-shadow:0 0 22px #ff0000aa;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900}
+</style>
+</head>
+<body>
+
+<div id="page-login" class="authPage on">
+<div class="card" style="text-align:center">
+<div class="logoBox"><span style="color:#fff">J</span><span style="color:#ff0000">S</span></div>
+<h2 style="margin-top:12px">JS <span style="color:#ff0000">Mart</span> Courier</h2>
+<p style="font-size:13px;color:#bbb;margin-top:6px">Continue with Google only</p>
+<button class="btn" onclick="signupWithGoogle(this)" style="background:#fff;color:#333;border-color:#fff;display:flex;align-items:center;justify-content:center;gap:10px"><span style="font-size:20px;font-weight:900"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span> Continue with Google</button>
+<div id="loginMsg" style="font-size:13px;color:#ff2222;margin-top:10px;text-align:center"></div>
+</div>
+</div>
+
+<div id="page-register-step1" class="authPage">
+<div class="card"><h2>Register - Step 1 of 3</h2><p style="font-size:13px;color:#bbb">Basic Information</p>
+<div style="display:flex;align-items:center;gap:12px;margin-top:12px"><img id="regDp" style="width:52px;height:52px;border-radius:50%;object-fit:cover;background:#222;border:2px solid #ff0000"><div><b id="regGoogleName">-</b><br><small id="regGoogleEmail">-</small></div></div>
+<input id="regName" placeholder="Full Name">
+<select id="regProvince"><option value="">Select Province</option><option>Khyber Pakhtunkhwa</option><option>Punjab</option><option>Sindh</option><option>Balochistan</option><option>Gilgit Baltistan</option><option>Azad Kashmir</option><option>Islamabad</option></select>
+<input id="regPhone" type="tel" placeholder="Phone Number - 0300-XXXXXXX">
+<input id="regBranch" placeholder="Search Branch Name" autocomplete="off" oninput="searchBranch(this.value)">
+<div id="branchList" style="margin-top:6px"></div>
+<div id="branchMsg" style="font-size:13px;margin-top:6px"></div>
+<button class="btn btn-blue" onclick="goRegisterStep2(this)">Next</button>
+<button class="btn" onclick="courierLogout(this)">Back</button>
+<div id="reg1Msg" style="font-size:13px;color:#ff2222;margin-top:10px;text-align:center"></div>
+</div>
+</div>
+
+<div id="page-register-step2" class="authPage">
+<div class="card"><h2>Register - Step 2 of 3</h2><p style="font-size:13px;color:#bbb">CNIC Information</p>
+<input id="regCnic" placeholder="CNIC Number - 17301-XXXXXXX-X">
+<select id="regGender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
+<label style="font-size:13px;display:block;margin-top:10px">CNIC Expire Date</label>
+<input id="regCnicExpire" type="date">
+<label style="font-size:13px;display:block;margin-top:10px">Motorcycle Available?</label>
+<div style="display:flex;gap:8px;margin-top:8px">
+<button id="motoYes" onclick="setMoto('Yes',this)" style="flex:1;padding:12px;border:1px solid #ff000088;border-radius:12px;background:#111;color:#fff;font-weight:700">Yes</button>
+<button id="motoNo" onclick="setMoto('No',this)" style="flex:1;padding:12px;border:1px solid #ff000088;border-radius:12px;background:#111;color:#fff;font-weight:700">No</button>
+</div>
+<div id="reg2Msg" style="font-size:13px;color:#ff2222;margin-top:10px;text-align:center"></div>
+<button class="btn btn-blue" onclick="goRegisterStep3(this)">Next</button>
+<button class="btn" onclick="showAuthPage('register-step1',this)">Back</button>
+</div>
+</div>
+
+<div id="page-register-step3" class="authPage">
+<div class="card"><h2>Register - Step 3 of 3</h2><p style="font-size:13px;color:#bbb">Motorcycle and Address</p>
+<input id="regPlate" placeholder="Motorcycle Number Plate - e.g. LEA-123">
+<input id="regModel" placeholder="Motorcycle Model - e.g. Honda 125 2022">
+<label style="font-size:13px;display:block;margin-top:10px">Helmet Available?</label>
+<div style="display:flex;gap:8px;margin-top:8px">
+<button id="helmetYes" onclick="setHelmet('Yes',this)" style="flex:1;padding:12px;border:1px solid #ff000088;border-radius:12px;background:#111;color:#fff;font-weight:700">Yes</button>
+<button id="helmetNo" onclick="setHelmet('No',this)" style="flex:1;padding:12px;border:1px solid #ff000088;border-radius:12px;background:#111;color:#fff;font-weight:700">No</button>
+</div>
+<input id="regAddress" placeholder="Full Address">
+<input id="regGraduate" placeholder="Graduate Class - e.g. Matric / FA / BA">
+<button class="btn btn-blue" onclick="submitCourierRegister(this)">Submit - Send for Approval</button>
+<button class="btn" onclick="showAuthPage('register-step2',this)">Back</button>
+<div id="reg3Msg" style="font-size:13px;color:#ff2222;margin-top:10px;text-align:center"></div>
+</div>
+</div>
+
+<div id="page-pending" class="authPage">
+<div class="card" style="text-align:center">
+<div class="logoBox"><span style="color:#fff">J</span><span style="color:#ff0000">S</span></div>
+<h2 style="margin-top:12px">Request Pending</h2><p style="font-size:14px;line-height:22px;color:#ccc;margin-top:10px">Your request has been sent to Admin.<br>Please wait for approval.<br>This page will open automatically after approval.</p>
+<button class="btn btn-blue" onclick="checkCourierStatus(this)">Check Status</button>
+<button class="btn" onclick="courierLogout(this)">Logout</button>
+<div id="pendingMsg" style="font-size:13px;color:#bbb;margin-top:10px"></div>
+</div>
+</div>
+
+<div id="mainApp" style="display:none">
+<div class="top">
+<button id="btnCourier" class="on" onclick="showPanel('courier',this)">Courier Panel</button>
+<button id="btnScanner" onclick="showPanel('scanner',this)">Scanner</button>
+<button onclick="courierLogout(this)" style="flex:0 0 70px;background:#ff0000;color:#fff">Logout</button>
+</div>
+<div id="panel-courier" class="panel on">
+<div class="grad"><h2 id="courierWelcome">Welcome Courier 👋</h2><p id="courierBranchText">Branch</p><p id="courierLocText">📍 Location</p></div>
+<div class="locBar"><div>📍 <span id="myLocStatus">OFF</span></div><button onclick="refreshMyLocation(this)" style="padding:8px 12px;border:1px solid #ff0000;border-radius:10px;background:#ff0000;color:#fff;font-weight:700">Refresh</button></div>
+<div class="sub">
+<button id="tabPickup" class="on" onclick="showCourierTab('pickup',this)">Pickup</button>
+<button id="tabDelivery" onclick="showCourierTab('delivery',this)">Delivery</button>
+</div>
+<div id="courier-pickup"><div id="pickupList"></div></div>
+<div id="courier-delivery" style="display:none"><div id="deliveryList"></div></div>
+</div>
+<div id="panel-scanner" class="panel">
+<div class="card" style="text-align:center">
+<b id="scanParcel">JS-0000</b>
+<div class="scanbox" style="margin-top:12px">
+<video id="cam" playsinline autoplay muted></video>
+<div class="frame"></div>
+</div>
+<button class="btn btn-blue" onclick="doScan('camera',this)">Scan QR</button>
+<input id="trickId" placeholder="Parcel ID / Order No / UID">
+<button class="btn btn-green" onclick="doScan('trick',this)">Submit</button>
+<div id="scanResult" style="margin-top:12px;font-weight:700"></div>
+</div>
+</div>
+</div>
+
+<div id="navScreen">
+  <div class="navTop">
+    <div style="flex:1">
+      <h2 id="navParcel">JS-0000</h2>
+      <p id="navAddr"></p>
+      <p id="navPhone" style="color:#ff2222;font-weight:700"></p>
+    </div>
+    <button onclick="closeNav(this)" style="background:#111;color:#fff;border:1px solid #ff0000;padding:10px 14px;border-radius:20px;font-weight:800">✕</button>
+  </div>
+  <div style="padding:10px 14px 0;display:flex;justify-content:space-between;align-items:center;background:#000">
+    <div><b id="navRemain" style="font-size:18px;color:#ff2222">-- KM</b> • <span id="navETA">-- min</span></div>
+    <div id="navModeText" style="font-size:13px;font-weight:700">🚗 Driving</div>
+  </div>
+  <div class="modeRow" style="padding:0 14px 10px;background:#000">
+    <button id="modeDriving" class="on" onclick="setTravelMode('driving',this)">🚗 Bike / Car</button>
+    <button id="modeWalking" onclick="setTravelMode('walking',this)">🚶 Walking</button>
+    <button id="modeBicycling" onclick="setTravelMode('bicycling',this)">🚲 Cycle</button>
+  </div>
+  <div id="navMapWrap"><iframe id="navGoogleFrame" src=""></iframe></div>
+  <div class="navBottom">
+    <div class="callRow" id="navCallRow"></div>
+    <div class="bigBtns">
+      <button onclick="recenterNav(this)" style="background:#000;color:#fff">📍 My Location</button>
+      <button onclick="finishNav(this)" style="background:#ff0000;color:#fff">✅ Reached</button>
+    </div>
+  </div>
+</div>
+<script>
+const SUPABASE_URL="https://zdkfzmuuqvypyijjixyv.supabase.co";
+const SUPABASE_KEY="sb_publishable_tbBM84YIpM6p5o0ZiO6QhA_JJhlBBVc";
+const TURSO_URL="https://jsmart-jsmart.aws-ap-south-1.turso.io";
+const TURSO_TOKEN="eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTc1MDkwMDEsImlkIjoiMDFhMjgzZTEtNWYwMS03NmRlLWI4MzAtYTE4ZGMxZjBkZTQ0Iiwia2lkIjoiX0Rsb0JTT1hqQU90Wk50NEpPenNsREJqZ1BaYmVrZkRucUNZYU8tUzktQSIsInJpZCI6IjE4NTdmN2NjLWM0ZTEtNGYwZC1hNTViLTdjMDE3MzY1ODI5MiJ9.ql17THdn96XHWjMRd9zQ30pCfyE4e3pqxHhjuCWvt8QmQYO-7e0ZN_3kk_f8rBbkPXpXV9GI03kpJ-s38oJHCA";
+const GOOGLE_CLIENT_ID='3058207379-vft9ngrpsm2lmeanap6dvie98kbbdn5c.apps.googleusercontent.com';
+const SBH={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+let pickupProducts=[];
+let deliveryProducts=[];
+let courierData={};
+let motoAvailable='';
+let helmetAvailable='';
+let authStack=['login'];
+let _googleBtn=null, selectedBranch=null;
+function lockBtn(btn){if(!btn||btn.disabled)return false;btn.dataset.old=btn.innerText;btn.innerText='Processing...';btn.disabled=true;return true;}
+function unlockBtn(btn){if(!btn)return;if(btn.dataset.old)btn.innerText=btn.dataset.old;btn.disabled=false;}
+let _chokiAudio=new Audio('https://raw.githubusercontent.com/jsmart290/jsmart-app/main/choki.mp3');_chokiAudio.preload='auto';
+function playChoki(){try{_chokiAudio.currentTime=0;_chokiAudio.play();}catch(e){}}
+try{if('Notification' in window&&Notification.permission=='default')Notification.requestPermission();}catch(e){}
+function sendFCMNotif(title,msg){
+playChoki();
+try{if(window.JSApp&&JSApp.notify){JSApp.notify(title,msg);return;}}catch(e){}
+try{if('Notification' in window&&Notification.permission=='granted')new Notification('JS Mart Courier • '+title,{body:msg,icon:'https://pub-c787b92ea8db4e3d83c7bc0ffa50e3d3.r2.dev/js-media/icon-512.png'});}catch(e){}
+}
+window.saveFcmToken=async function(token){
+localStorage.setItem('fcm_token',token);
+let email=localStorage.getItem('courier_email');if(!email)return;
+try{await fetch(SUPABASE_URL+'/rest/v1/couriers?email=eq.'+encodeURIComponent(email),{method:'PATCH',headers:SBH,body:JSON.stringify({fcm_token:token})});}catch(e){}
+};
+function showAuthPage(page,btn){
+  if(btn&&!lockBtn(btn))return;
+  document.querySelectorAll('.authPage').forEach(p=>p.classList.remove('on'));
+  let el=document.getElementById('page-'+page);
+  if(el) el.classList.add('on');
+  document.getElementById('mainApp').style.display='none';
+  if(authStack[authStack.length-1]!==page) authStack.push(page);
+  history.pushState({auth:page},'', '#'+page);
+  setTimeout(()=>unlockBtn(btn),300);
+}
+function showMainApp(){
+  document.querySelectorAll('.authPage').forEach(p=>p.classList.remove('on'));
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('courierWelcome').innerText='Welcome '+(courierData.name||'Courier')+' 👋';
+  document.getElementById('courierBranchText').innerText='🏬 '+(courierData.branch_name||'Branch');
+  authStack=['courier'];
+  history.pushState({auth:'courier'},'','#courier');
+  let tok=localStorage.getItem('fcm_token');if(tok)saveFcmToken(tok);
+  refreshMyLocation();
+  loadCourierOrders();
+}
+function signupWithGoogle(btn){
+  if(btn&&!lockBtn(btn))return;
+  _googleBtn=btn;
+  if(window.JSApp&&JSApp.googleLogin){ JSApp.googleLogin(); return; }
+  if(!window.google||!window.google.accounts){ document.getElementById('loginMsg').innerText='Check Your Internet'; unlockBtn(btn); return; }
+  let tc=google.accounts.oauth2.initTokenClient({
+    client_id:GOOGLE_CLIENT_ID,
+    scope:'openid email profile',
+    error_callback:function(e){ document.getElementById('loginMsg').innerText='Google window closed, tap again'; unlockBtn(_googleBtn); },
+    callback:async(tr)=>{
+      if(!tr||!tr.access_token){ document.getElementById('loginMsg').innerText='Google login cancelled'; unlockBtn(_googleBtn); return; }
+      let ur=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tr.access_token}});
+      let p=await ur.json();
+      handleCourierGoogle({gid:p.sub||'',name:p.name||p.given_name||'Guest',email:p.email||'',pic:p.picture||''});
+    }
+  });
+  tc.requestAccessToken();
+}
+async function onNativeGoogleLogin(jsonStr){
+  try{
+    let p=JSON.parse(jsonStr);
+    handleCourierGoogle({gid:p.sub||p.id||'',name:p.name||'Guest',email:p.email||'',pic:p.picture||''});
+  }catch(e){ document.getElementById('loginMsg').innerText='Google login fail'; unlockBtn(_googleBtn); }
+}
+async function handleCourierGoogle(g){
+  try{
+    if(!g.gid||!g.email){ document.getElementById('loginMsg').innerText='Google ID or Gmail not found'; return; }
+    let r=await fetch(SUPABASE_URL+'/rest/v1/couriers?email=eq.'+encodeURIComponent(g.email.toLowerCase())+'&select=*',{headers:SBH});
+    let rows=await r.json();
+    let d=rows&&rows[0]?rows[0]:null;
+    localStorage.setItem('courier_email',g.email.toLowerCase());
+    if(d){
+      if(d.status=='approved'){ localStorage.setItem('courier_data',JSON.stringify(d)); courierData=d; showMainApp(); return; }
+      if(d.status=='cancelled'){ document.getElementById('loginMsg').innerText='Your account is cancelled by Admin.'; return; }
+      showAuthPage('pending'); return;
+    }
+    courierData={email:g.email.toLowerCase(),password:'google',name:g.name};
+    document.getElementById('regName').value=g.name;
+    document.getElementById('regGoogleName').innerText=g.name;
+    document.getElementById('regGoogleEmail').innerText=g.email;
+    document.getElementById('regDp').src=g.pic||'';
+    showAuthPage('register-step1');
+  }catch(e){ document.getElementById('loginMsg').innerText='Internet problem, try again'; }
+  finally{ unlockBtn(_googleBtn); }
+}
+let branchTimer=null;
+function searchBranch(q){
+  selectedBranch=null;
+  let list=document.getElementById('branchList'),msg=document.getElementById('branchMsg');
+  q=q.trim();
+  if(q.length<2){ list.innerHTML=''; msg.innerText=''; return; }
+  msg.style.color='#fff'; msg.innerText='Searching...';
+  clearTimeout(branchTimer);
+  branchTimer=setTimeout(async()=>{
+    try{
+      let r=await fetch(SUPABASE_URL+'/rest/v1/branches?branch_name=ilike.*'+encodeURIComponent(q)+'*&select=*',{headers:SBH});
+      let rows=await r.json();
+      if(!rows||!rows.length){ list.innerHTML=''; msg.style.color='#ff2222'; msg.innerText='Branch not found'; return; }
+      msg.innerText='';
+      list.innerHTML=rows.map(b=>'<button onclick="pickBranch('+b.id+',\''+b.branch_name.replace(/'/g,"\\'")+'\',this)" style="width:100%;padding:13px;border:1px solid #ff0000;border-radius:12px;background:#111;color:#fff;font-weight:700;text-align:left;margin-top:6px;box-shadow:0 0 10px #ff000055">🏬 '+b.branch_name+'</button>').join('');
+    }catch(e){ msg.style.color='#ff2222'; msg.innerText='Internet problem'; }
+  },400);
+}
+function pickBranch(id,name,btn){
+  if(btn&&!lockBtn(btn))return;
+  selectedBranch={id:id,branch_name:name};
+  document.getElementById('regBranch').value=name;
+  document.getElementById('branchList').innerHTML='';
+  let msg=document.getElementById('branchMsg');
+  msg.style.color='#fff'; msg.innerText='✅ '+name;
+  setTimeout(()=>unlockBtn(btn),300);
+}
+function setMoto(v,btn){
+  if(btn&&!lockBtn(btn))return;
+  motoAvailable=v;
+  document.getElementById('motoYes').style.background=v=='Yes'?'#ff0000':'#111';
+  document.getElementById('motoYes').style.color='#fff';
+  document.getElementById('motoNo').style.background=v=='No'?'#fff':'#111';
+  document.getElementById('motoNo').style.color=v=='No'?'#000':'#fff';
+  setTimeout(()=>unlockBtn(btn),300);
+}
+function setHelmet(v,btn){
+  if(btn&&!lockBtn(btn))return;
+  helmetAvailable=v;
+  document.getElementById('helmetYes').style.background=v=='Yes'?'#ff0000':'#111';
+  document.getElementById('helmetYes').style.color='#fff';
+  document.getElementById('helmetNo').style.background=v=='No'?'#fff':'#111';
+  document.getElementById('helmetNo').style.color=v=='No'?'#000':'#fff';
+  setTimeout(()=>unlockBtn(btn),300);
+}
+function goRegisterStep2(btn){
+  if(!lockBtn(btn))return;
+  let name=document.getElementById('regName').value.trim();
+  let prov=document.getElementById('regProvince').value;
+  let phone=document.getElementById('regPhone').value.trim();
+  if(!courierData.email){ document.getElementById('reg1Msg').innerText='Continue with Google first'; unlockBtn(btn); showAuthPage('login'); return; }
+  if(!name||!prov||phone.length<11){ document.getElementById('reg1Msg').innerText='Please fill all fields correctly'; unlockBtn(btn); return; }
+  if(!selectedBranch){ document.getElementById('reg1Msg').innerText='Search and select your Branch first'; document.getElementById('branchMsg').style.color='#ff2222'; document.getElementById('branchMsg').innerText='Branch not selected'; unlockBtn(btn); return; }
+  courierData.name=name; courierData.province=prov; courierData.phone=phone;
+  courierData.branch_name=selectedBranch.branch_name; courierData.branch_id=selectedBranch.id;
+  unlockBtn(btn); showAuthPage('register-step2');
+}
+function goRegisterStep3(btn){
+  if(!lockBtn(btn))return;
+  let cnic=document.getElementById('regCnic').value.trim();
+  let gender=document.getElementById('regGender').value;
+  let expire=document.getElementById('regCnicExpire').value;
+  if(!cnic||!gender||!expire){ document.getElementById('reg2Msg').innerText='Please fill CNIC, Gender and Expire Date'; unlockBtn(btn); return; }
+  if(!motoAvailable){ document.getElementById('reg2Msg').innerText='Please select Motorcycle Available Yes or No'; unlockBtn(btn); return; }
+  if(motoAvailable=='No'){ document.getElementById('reg2Msg').innerText='Motorcycle is required for Courier. You cannot continue.'; unlockBtn(btn); return; }
+  courierData.cnic_number=cnic; courierData.gender=gender; courierData.cnic_expire=expire; courierData.motorcycle_available=motoAvailable;
+  unlockBtn(btn); showAuthPage('register-step3');
+}
+async function submitCourierRegister(btn){
+  if(!lockBtn(btn))return;
+  try{
+  let plate=document.getElementById('regPlate').value.trim();
+  let model=document.getElementById('regModel').value.trim();
+  let addr=document.getElementById('regAddress').value.trim();
+  let grad=document.getElementById('regGraduate').value.trim();
+  if(!plate||!model||!addr||!grad){ document.getElementById('reg3Msg').innerText='Please fill all fields'; return; }
+  if(!helmetAvailable){ document.getElementById('reg3Msg').innerText='Please select Helmet Yes or No'; return; }
+  if(!selectedBranch){ document.getElementById('reg3Msg').innerText='Branch not selected'; return; }
+  courierData.bike_plate=plate; courierData.bike_model=model; courierData.helmet=helmetAvailable; courierData.address=addr; courierData.graduate_class=grad; courierData.status='pending'; courierData.fcm_token=localStorage.getItem('fcm_token')||'';
+  courierData.branch_name=selectedBranch.branch_name; courierData.branch_id=selectedBranch.id;
+    let r=await fetch(SUPABASE_URL+'/rest/v1/couriers',{method:'POST',headers:{...SBH,'Prefer':'return=representation'},body:JSON.stringify(courierData)});
+    if(!r.ok){ document.getElementById('reg3Msg').innerText='This Gmail or Phone already exists.'; return; }
+    localStorage.setItem('courier_email', courierData.email);
+    showAuthPage('pending');
+  }catch(e){ document.getElementById('reg3Msg').innerText='Internet problem, try again'; }
+  finally{unlockBtn(btn);}
+}
+async function checkCourierStatus(btn){
+  if(btn&&!lockBtn(btn))return;
+  try{
+  let email=localStorage.getItem('courier_email')||'';
+  if(!email) return;
+    let r=await fetch(SUPABASE_URL+'/rest/v1/couriers?email=eq.'+encodeURIComponent(email)+'&select=*',{headers:SBH});
+    let rows=await r.json();
+    let d=rows && rows[0] ? rows[0] : null;
+    if(!d) return;
+    if(d.status=='approved'){ localStorage.setItem('courier_data', JSON.stringify(d)); courierData=d; sendFCMNotif('Approved','Your courier account is approved'); showMainApp(); }
+    else if(d.status=='cancelled'){ document.getElementById('pendingMsg').innerText='Your account is cancelled by Admin.'; localStorage.removeItem('courier_email'); localStorage.removeItem('courier_data'); }
+    else if(btn) { document.getElementById('pendingMsg').innerText='Still Pending. Please wait for Admin approval.'; }
+  }catch(e){}
+  finally{unlockBtn(btn);}
+}
+setInterval(function(){ if(document.getElementById('page-pending').classList.contains('on')) checkCourierStatus(); },5000);
+function courierLogout(btn){
+  if(btn&&!lockBtn(btn))return;
+  localStorage.removeItem('courier_email'); localStorage.removeItem('courier_data');
+  courierData={}; motoAvailable=''; helmetAvailable=''; selectedBranch=null;
+  authStack=['login']; showAuthPage('login');
+  setTimeout(()=>unlockBtn(btn),300);
+}
+window.addEventListener('popstate', function(e){
+  if(document.getElementById('navScreen').classList.contains('on')){ closeNav(); history.pushState({auth:authStack[authStack.length-1]},'','#'+authStack[authStack.length-1]); return; }
+  if(document.getElementById('panel-scanner').classList.contains('on')&&document.getElementById('mainApp').style.display=='block'){ showPanel('courier'); history.pushState({auth:'courier'},'','#courier'); return; }
+  if(authStack.length>1){ authStack.pop(); let prev=authStack[authStack.length-1]; document.querySelectorAll('.authPage').forEach(p=>p.classList.remove('on')); let el=document.getElementById('page-'+prev); if(el) el.classList.add('on'); document.getElementById('mainApp').style.display = prev=='courier' ? 'block' : 'none'; }
+  else { history.pushState({auth:authStack[0]},'','#'+authStack[0]); }
+});
+(function(){
+  let saved=localStorage.getItem('courier_data');
+  let email=localStorage.getItem('courier_email');
+  if(email&&!saved){ showAuthPage('pending'); checkCourierStatus(); return; }
+  if(saved && email){ try{ let d=JSON.parse(saved); if(d.status=='approved'){ courierData=d; showMainApp(); return; } if(d.status=='pending'){ showAuthPage('pending'); return; } }catch(e){} }
+})();
+let seenCourierOrders=null;
+async function loadCourierOrders(){
+  if(document.getElementById('mainApp').style.display!='block')return;
+  try{
+    let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM orders"}}]})});
+    let j=await r.json();
+    let orders=j.results[0].response.result.rows.map(x=>JSON.parse(x[0].value));
+    setCourierLists(orders);
+  }catch(e){
+    let orders=JSON.parse(localStorage.getItem('JS_ORDERS')||'[]');
+    setCourierLists(orders);
+  }
+}
+function isMyOrder(o){
+  let email=(courierData.email||localStorage.getItem('courier_email')||'').toLowerCase();
+  return (o.courier&&String(o.courier.email||'').toLowerCase()==email)||String(o.assignedCourier||'').toLowerCase()==String(courierData.name||'').toLowerCase();
+}
+function setCourierLists(orders){
+  function parseLatLng(link, fallbackLat, fallbackLng){
+    try{
+      let m = (link || '').match(/q=(-?[\d.]+),(-?[\d.]+)/);
+      if(m) return {lat: parseFloat(m[1]), lng: parseFloat(m[2])};
+    }catch(e){}
+    return {lat: fallbackLat, lng: fallbackLng};
+  }
+  function sellerName(o){return o.sellerName||(o.seller&&o.seller.name)||o.seller||o.shop_name||'Seller';}
+  function sellerLoc(o){return o.sellerLocation||(o.seller&&o.seller.location)||o.seller_location||o.shop_location||o.shop_city||'Seller Address';}
+  pickupProducts = orders.filter(o=>o.status=='to_receive'&&isMyOrder(o)).map(o=>{
+    let s = parseLatLng(sellerLoc(o), o.sellerLat || 34.0151, o.sellerLng || 71.5249);
+    return {id:o.id, parcel:o.orderNo, trick:o.uid, addr:sellerName(o) + ' - ' + sellerLoc(o), sender:sellerName(o), phone:o.buyer ? o.buyer.phone : '', customer:o.buyer ? o.buyer.name : 'Customer', time:'Today', weight:'1 kg', lat:s.lat, lng:s.lng, _order:o};
+  });
+  deliveryProducts = orders.filter(o=>o.status=='out_for_delivery'&&isMyOrder(o)).map(o=>{
+    let b = parseLatLng(o.buyer ? o.buyer.location : '', o.buyerLat || 33.6844, o.buyerLng || 73.0479);
+    return {id:o.id, parcel:o.orderNo, trick:o.uid, addr:o.buyer ? o.buyer.location : 'Customer Address', weight:'1 kg', status:'Out for Delivery', phone:o.buyer ? o.buyer.phone : '', customer:o.buyer ? o.buyer.name : 'Customer', lat:b.lat, lng:b.lng, _order:o};
+  });
+  let keys=[...pickupProducts,...deliveryProducts].map(p=>p.parcel);
+  if(seenCourierOrders!==null) keys.filter(k=>!seenCourierOrders.includes(k)).forEach(k=>sendFCMNotif('New Parcel',k+' is assigned to you'));
+  seenCourierOrders=keys;
+  showPickup(); showDelivery();
+}
+setInterval(loadCourierOrders, 10000);
+let currentId=1, currentType="pickup";
+let stream=null, scanning=false;
+let pending = JSON.parse(localStorage.getItem('pendingScans') || "[]");
+let myLat=null, myLng=null;
+let savedLat=localStorage.getItem('myLastLat'), savedLng=localStorage.getItem('myLastLng');
+if(savedLat && savedLng){ myLat=parseFloat(savedLat); myLng=parseFloat(savedLng); }
+let navDestLat=null, navDestLng=null, navDestParcel="", navDestAddr="", navDestPhone="", navDestCustomer="", navMode="driving", navWatchId=null;
+function refreshMyLocation(btn){
+  if(btn&&!lockBtn(btn))return;
+  if(!navigator.geolocation){ document.getElementById('myLocStatus').innerText="OFF"; unlockBtn(btn); return; }
+  document.getElementById('myLocStatus').innerText="...";
+  navigator.geolocation.getCurrentPosition(function(pos){
+    myLat=pos.coords.latitude; myLng=pos.coords.longitude;
+    localStorage.setItem('myLastLat',myLat); localStorage.setItem('myLastLng',myLng);
+    document.getElementById('myLocStatus').innerText="ON • Live";
+    document.getElementById('courierLocText').innerText="📍 Location ON";
+    showPickup(); showDelivery(); unlockBtn(btn);
+  }, function(){
+    if(myLat){ document.getElementById('myLocStatus').innerText="ON • Last"; showPickup(); showDelivery(); }
+    else { document.getElementById('myLocStatus').innerText="OFF"; document.getElementById('courierLocText').innerText="📍 Location OFF"; }
+    unlockBtn(btn);
+  }, {enableHighAccuracy:true, timeout:8000});
+}
+function getDistanceKm(a,b,c,d){ let R=6371, dLat=(c-a)*Math.PI/180, dLng=(d-b)*Math.PI/180, x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2); return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)); }
+function getETA(km){ let m=Math.round((km/30)*60); return (m<1?1:m)+" min"; }
+function googlePinEmbed(lat,lng){ return "https://maps.google.com/maps?q="+lat+","+lng+"&z=16&output=embed"; }
+function googleRouteEmbed(fromLat,fromLng,toLat,toLng,mode){
+  let flag = mode=="walking" ? "w" : mode=="bicycling" ? "b" : "d";
+  return "https://www.google.com/maps?saddr="+fromLat+","+fromLng+"&daddr="+toLat+","+toLng+"&dirflg="+flag+"&output=embed";
+}
+function callButtons(p){
+  let phone=p.phone||""; let msg=encodeURIComponent("Hello "+(p.customer||"")+", I am a JS Mart courier. I am coming with your parcel "+p.parcel+".");
+  let wa=phone.startsWith("0")?"92"+phone.substring(1):phone;
+  return `<div class="callRow"><a class="callCall" href="tel:${phone}">📞 Call ${p.customer||"Customer"}</a><a class="callWa" href="https://wa.me/${wa}?text=${msg}" target="_blank">💬 WhatsApp</a></div><div style="text-align:center;margin-top:6px"><small>📱 ${phone}</small></div>`;
+}
+function startNavigation(destLat, destLng, parcel, addr, phone, customer, btn){
+  if(btn&&!lockBtn(btn))return;
+  navDestLat=destLat; navDestLng=destLng; navDestParcel=parcel||"Parcel"; navDestAddr=addr||""; navDestPhone=phone||""; navDestCustomer=customer||"Customer";
+  document.getElementById('navParcel').innerText=navDestParcel;
+  document.getElementById('navAddr').innerText=navDestAddr;
+  document.getElementById('navPhone').innerText="📱 "+navDestPhone+" • "+navDestCustomer;
+  let msg=encodeURIComponent("Hello "+navDestCustomer+", I am a JS Mart courier. I am coming with your parcel "+navDestParcel+".");
+  let wa=navDestPhone.startsWith("0")?"92"+navDestPhone.substring(1):navDestPhone;
+  document.getElementById('navCallRow').innerHTML=`<a class="callCall" href="tel:${navDestPhone}">📞 Call</a><a class="callWa" href="https://wa.me/${wa}?text=${msg}" target="_blank">💬 WhatsApp</a>`;
+  document.getElementById('navScreen').classList.add('on');
+  history.pushState({nav:true},'','#navigation');
+  if(!myLat){
+    navigator.geolocation.getCurrentPosition(function(pos){ myLat=pos.coords.latitude; myLng=pos.coords.longitude; localStorage.setItem('myLastLat',myLat); localStorage.setItem('myLastLng',myLng); updateNavMap(); }, function(){ myLat=34.0151; myLng=71.5249; updateNavMap(); }, {enableHighAccuracy:true, timeout:5000});
+  } else { updateNavMap(); }
+  if(navWatchId) navigator.geolocation.clearWatch(navWatchId);
+  navWatchId = navigator.geolocation.watchPosition(function(pos){
+    myLat=pos.coords.latitude; myLng=pos.coords.longitude;
+    localStorage.setItem('myLastLat',myLat); localStorage.setItem('myLastLng',myLng);
+    let d=getDistanceKm(myLat,myLng,navDestLat,navDestLng);
+    document.getElementById('navRemain').innerText=d.toFixed(1)+" KM";
+    document.getElementById('navETA').innerText=getETA(d);
+    if(d<0.05){ document.getElementById('navRemain').innerText="🏁 Reached!"; }
+  }, null, {enableHighAccuracy:true});
+  setTimeout(()=>unlockBtn(btn),300);
+}
+function updateNavMap(){
+  let d=getDistanceKm(myLat,myLng,navDestLat,navDestLng);
+  document.getElementById('navRemain').innerText=d.toFixed(1)+" KM";
+  document.getElementById('navETA').innerText=getETA(d);
+  document.getElementById('navGoogleFrame').src = googleRouteEmbed(myLat,myLng,navDestLat,navDestLng,navMode);
+}
+function setTravelMode(mode,btn){
+  if(btn&&!lockBtn(btn))return;
+  navMode=mode;
+  document.getElementById('modeDriving').classList.toggle('on',mode=='driving');
+  document.getElementById('modeWalking').classList.toggle('on',mode=='walking');
+  document.getElementById('modeBicycling').classList.toggle('on',mode=='bicycling');
+  document.getElementById('navModeText').innerText = mode=='walking'?"🚶 Walking":mode=='bicycling'?"🚲 Cycle":"🚗 Driving";
+  if(myLat) updateNavMap();
+  setTimeout(()=>unlockBtn(btn),300);
+}
+function recenterNav(btn){
+  if(btn&&!lockBtn(btn))return;
+  navigator.geolocation.getCurrentPosition(function(pos){ myLat=pos.coords.latitude; myLng=pos.coords.longitude; localStorage.setItem('myLastLat',myLat); localStorage.setItem('myLastLng',myLng); updateNavMap(); unlockBtn(btn); },function(){unlockBtn(btn);});
+}
+function closeNav(btn){ if(btn&&!lockBtn(btn))return; document.getElementById('navScreen').classList.remove('on'); document.getElementById('navGoogleFrame').src=""; if(navWatchId) navigator.geolocation.clearWatch(navWatchId); setTimeout(()=>unlockBtn(btn),300); }
+function finishNav(btn){ if(btn&&!lockBtn(btn))return; closeNav(); let p=[...pickupProducts,...deliveryProducts].find(function(x){return x.parcel==navDestParcel}); if(p){ let type = pickupProducts.includes(p) ? 'pickup' : 'delivery'; openScanner(p.id, type); } setTimeout(()=>unlockBtn(btn),300); }
+function showPanel(name,btn){
+ if(btn&&!lockBtn(btn))return;
+ document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
+ document.querySelectorAll('.top button').forEach(function(b){b.classList.remove('on')});
+ document.getElementById('panel-'+name).classList.add('on');
+ document.getElementById(name=='courier'?'btnCourier':'btnScanner').classList.add('on');
+ if(name=='scanner'){ history.pushState({panel:'scanner'},'','#scanner'); startCamera(); }
+ setTimeout(()=>unlockBtn(btn),300);
+}
+function showCourierTab(tab,btn){
+ if(btn&&!lockBtn(btn))return;
+ document.getElementById('courier-pickup').style.display=tab=='pickup'?'block':'none';
+ document.getElementById('courier-delivery').style.display=tab=='delivery'?'block':'none';
+ document.getElementById('tabPickup').classList.toggle('on',tab=='pickup');
+ document.getElementById('tabDelivery').classList.toggle('on',tab=='delivery');
+ setTimeout(()=>unlockBtn(btn),300);
+}
+function showPickup(){
+ let box=document.getElementById('pickupList'); box.innerHTML=pickupProducts.length?"":"<div class='card'>No Pickup Parcel</div>";
+ pickupProducts.forEach(function(p){
+  let distTxt=myLat?getDistanceKm(myLat,myLng,p.lat,p.lng).toFixed(1)+" KM • "+getETA(getDistanceKm(myLat,myLng,p.lat,p.lng)):"--";
+  let mapSrc = myLat ? googleRouteEmbed(myLat,myLng,p.lat,p.lng,"driving") : googlePinEmbed(p.lat,p.lng);
+  box.innerHTML+=`<div class="card"><span class="badge">COD • ${p.weight}</span><b style="font-size:18px">${p.parcel}</b><br><small>Pickup Address</small><br><b>${p.addr}</b><div style="margin-top:6px"><small>Customer: </small><b>${p.customer}</b> • <b style="color:#ff2222">${p.phone}</b></div>${callButtons(p)}<div class="routeBox"><div><small>DISTANCE</small><b>${distTxt}</b></div><div><small>PICKUP</small><b>${p.time}</b></div></div><div class="map"><iframe src="${mapSrc}" loading="lazy"></iframe></div><button class="btn btn-nav" onclick="startNavigation(${p.lat},${p.lng},'${p.parcel}','${p.addr}','${p.phone}','${p.customer}',this)">🧭 Navigation</button><div class="row"><div><small>Pickup Window</small><br><b>${p.time}</b></div><div><small>Sender</small><br><b>${p.sender}</b></div></div><button class="btn" onclick="openScanner('${p.id}','pickup',this)">Pickup Scan</button></div>`;
+ });
+}
+function showDelivery(){
+ let box=document.getElementById('deliveryList'); box.innerHTML=deliveryProducts.length?"":"<div class='card'>No Delivery Parcel</div>";
+ deliveryProducts.forEach(function(p){
+  let distTxt=myLat?getDistanceKm(myLat,myLng,p.lat,p.lng).toFixed(1)+" KM":"-- KM";
+  let etaTxt=myLat?getETA(getDistanceKm(myLat,myLng,p.lat,p.lng)):"-- min";
+  let mapSrc = myLat ? googleRouteEmbed(myLat,myLng,p.lat,p.lng,"driving") : googlePinEmbed(p.lat,p.lng);
+  box.innerHTML+=`<div class="card"><span class="badge">${p.status}</span><b style="font-size:18px">${p.parcel}</b><br><small>Standard • ${p.weight}</small><div style="margin-top:6px"><small>Customer: </small><b>${p.customer}</b> • <b style="color:#ff2222">${p.phone}</b></div>${callButtons(p)}<div class="routeBox"><div><small>DISTANCE</small><b>${distTxt}</b></div><div><small>TIME</small><b>${etaTxt}</b></div><div><small>ROUTE</small><b>Google</b></div></div><div class="map"><iframe src="${mapSrc}" loading="lazy"></iframe></div><button class="btn btn-nav" onclick="startNavigation(${p.lat},${p.lng},'${p.parcel}','${p.addr}','${p.phone}','${p.customer}',this)">🧭 Navigation</button><div style="margin-top:10px"><small>Customer Address</small><br><b>${p.addr}</b></div><div class="timeline"><div><div class="dot done">✓</div><div><b>Confirmed</b></div></div><div><div class="dot done">✓</div><div><b>Picked Up</b></div></div><div><div class="dot now">●</div><div><b>Out for Delivery</b></div></div><div><div class="dot">○</div><div><b>Delivered</b></div></div></div><button class="btn" onclick="openScanner('${p.id}','delivery',this)">Deliver Scan</button></div>`;
+ });
+}
+function openScanner(id,type,btn){
+ if(btn&&!lockBtn(btn))return;
+ currentId=id; currentType=type;
+ let p=[...pickupProducts,...deliveryProducts].find(function(x){return String(x.id)===String(id)});
+ if(p){ document.getElementById('scanParcel').innerText=p.parcel; }
+ document.getElementById('scanResult').innerText="";
+ document.getElementById('trickId').value="";
+ showPanel('scanner');
+ setTimeout(()=>unlockBtn(btn),300);
+}
+async function startCamera(){
+ try{ if(stream){scanLoop();return;} stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); let v=document.getElementById('cam'); v.srcObject=stream; await v.play(); scanLoop(); }catch(e){ document.getElementById('scanResult').innerText="Allow Camera Permission"; }
+}
+async function scanLoop(){
+ if(scanning||!('BarcodeDetector' in window))return;
+ scanning=true;
+ let detector=new BarcodeDetector({formats:['qr_code']}),v=document.getElementById('cam');
+ while(stream){
+  try{ let codes=await detector.detect(v); if(codes.length&&codes[0].rawValue){ document.getElementById('trickId').value=codes[0].rawValue.trim(); playChoki(); scanning=false; doScan('trick'); return; } }catch(e){}
+  await new Promise(r=>setTimeout(r,250));
+ }
+ scanning=false;
+}
+function doScan(mode,btn){
+ if(btn&&!lockBtn(btn))return;
+ let p=[...pickupProducts,...deliveryProducts].find(function(x){return String(x.id)===String(currentId)});
+ if(!p){ document.getElementById('scanResult').innerText="Select a parcel first"; unlockBtn(btn); return; }
+ let typed=document.getElementById('trickId').value.trim();
+ if(mode=='camera'){ startCamera(); document.getElementById('scanResult').innerText="Point camera at QR code"; unlockBtn(btn); return; }
+ if(!typed){ document.getElementById('scanResult').innerText="Enter Parcel ID"; unlockBtn(btn); return; }
+ if(typed!==p.trick&&typed!==p.parcel&&typed!==String(p.id)){ document.getElementById('scanResult').innerText="Wrong ID - Scan the ID on the parcel"; unlockBtn(btn); return; }
+ let now=new Date().toLocaleString(); let lat=p.lat,lng=p.lng;
+ if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(pos){ finishScan(pos.coords.latitude,pos.coords.longitude,now); unlockBtn(btn); }, function(){ finishScan(lat,lng,now); unlockBtn(btn); }, {enableHighAccuracy:true, timeout:5000}); } else { finishScan(lat,lng,now); unlockBtn(btn); }
+}
+function finishScan(lat,lng,now){
+ let status=currentType=='pickup'?"Picked Up":"Delivered";
+ let p=[...pickupProducts,...deliveryProducts].find(function(x){return String(x.id)===String(currentId)});
+ if(!p) return;
+ let data={id:p.id, parcel:p.parcel, status:status, time:now, lat:lat, lng:lng};
+ if(!navigator.onLine){ pending.push(data); localStorage.setItem('pendingScans',JSON.stringify(pending)); document.getElementById('scanResult').innerText=status; return; }
+ applyScan(data); document.getElementById('scanResult').innerText=status;
+ if(stream){ stream.getTracks().forEach(function(t){t.stop()}); stream=null; }
+ setTimeout(()=>showPanel('courier'),800);
+}
+async function applyScan(data){
+  let orders=[];
+  try{
+    let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM orders"}}]})});
+    let j=await r.json(); orders=j.results[0].response.result.rows.map(x=>JSON.parse(x[0].value));
+  }catch(e){ orders=JSON.parse(localStorage.getItem('JS_ORDERS')||'[]'); }
+  let o=orders.find(x=>String(x.id)===String(data.id) || x.orderNo===data.parcel);
+  if(o){
+    if(!o.tracking) o.tracking=[];
+    o.tracking.push({status:data.status, label:data.status+' - '+data.parcel, time:data.time, lat:data.lat, lng:data.lng, courier:courierData.name||'', branch:courierData.branch_name||''});
+    if(data.status=='Picked Up'){ o.status='picked_up'; o.courierStatus='Your parcel has been picked up by courier'; }
+    if(data.status=='Delivered'){ o.status='to_rate'; o.courierStatus='Delivered'; o.deliveredAt=Date.now(); }
+    localStorage.setItem('JS_ORDERS',JSON.stringify(orders));
+    try{
+      await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"UPDATE orders SET data=? WHERE id=?",args:[{type:"text",value:JSON.stringify(o)},{type:"text",value:String(o.id)}]}}]})});
+    }catch(e){}
+  }
+  loadCourierOrders();
+}
+function syncPending(){ if(pending.length==0) return; pending.forEach(function(d){ applyScan(d); }); pending=[]; localStorage.setItem('pendingScans',JSON.stringify(pending)); }
+window.addEventListener('online', syncPending);
+</script>
+</body>
+</html>
