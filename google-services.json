@@ -7,17 +7,31 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:44117078921:android:e6b0944d0f758128ba2758",
+        "android_client_info": {
+          "package_name": "com.jsmart.courier"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfjtGWAgtBP2Gtfr7WXegOOzMT-dL3weg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:44117078921:android:9b1dedd2caee975fba2758",
         "android_client_info": {
           "package_name": "com.jsmart.store"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "3058207379-vft9ngrpsm2lmeanap6dvie98kbbdn5c.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
           "current_key": "AIzaSyDfjtGWAgtBP2Gtfr7WXegOOzMT-dL3weg"
