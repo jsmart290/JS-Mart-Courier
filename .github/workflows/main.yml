@@ -29,7 +29,7 @@ jobs:
         run: |
           ls splash.png icon-512.png
           ls -l google-services.json
-          mkdir -p app/src/main/java/com/jsmart/store app/src/main/assets app/src/main/res/drawable app/src/main/res/xml app/src/main/res/raw
+          mkdir -p app/src/main/java/com/jsmart/courier app/src/main/assets app/src/main/res/drawable app/src/main/res/xml app/src/main/res/raw
           ls -l choki.mp3
           cp choki.mp3 app/src/main/res/raw/choki.mp3
           cp splash.png app/src/main/assets/splash.png
@@ -42,7 +42,7 @@ jobs:
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          rootProject.name = "JSMart"
+          rootProject.name = "JSMartCourier"
           include ':app'
           EOF
           cat > build.gradle <<'EOF'
@@ -51,14 +51,14 @@ jobs:
           cat > app/build.gradle <<'EOF'
           plugins { id 'com.android.application'; id 'com.google.gms.google-services' }
           android {
-            namespace 'com.jsmart.store'
+            namespace 'com.jsmart.courier'
             compileSdk 34
             defaultConfig {
-              applicationId 'com.jsmart.store'
+              applicationId 'com.jsmart.courier'
               minSdk 24
               targetSdk 34
-              versionCode 9
-              versionName '1.8'
+              versionCode 10
+              versionName '1.9'
             }
             signingConfigs { debug { storeFile file('../debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
             buildTypes { debug { signingConfig signingConfigs.debug }; release { signingConfig signingConfigs.debug; minifyEnabled false } }
@@ -100,7 +100,7 @@ jobs:
                 </intent-filter>
               </activity>
               <service android:name=".MyFirebaseService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>
-              <provider android:name="androidx.core.content.FileProvider" android:authorities="com.jsmart.store.provider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/></provider>
+              <provider android:name="androidx.core.content.FileProvider" android:authorities="com.jsmart.courier.provider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/></provider>
               <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notification"/>
               <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@android:color/holo_red_dark"/>
               <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="jsmart_choki3"/>
@@ -109,8 +109,8 @@ jobs:
             </application>
           </manifest>
           EOF
-          cat > app/src/main/java/com/jsmart/store/MyFirebaseService.java <<'EOF'
-          package com.jsmart.store;
+          cat > app/src/main/java/com/jsmart/courier/MyFirebaseService.java <<'EOF'
+          package com.jsmart.courier;
           import com.google.firebase.messaging.*;
           import android.app.*;
           import android.content.Intent;
@@ -123,7 +123,7 @@ jobs:
               String type = m.getData().get("type")!=null ? m.getData().get("type") : "";
               String link = m.getData().get("link")!=null ? m.getData().get("link") : "";
               NotificationManager nm = (NotificationManager)getSystemService(NOTIFICATION_SERVICE);
-              if (android.os.Build.VERSION.SDK_INT >= 26){ NotificationChannel nc=new NotificationChannel("jsmart_choki","JS Mart",NotificationManager.IMPORTANCE_HIGH); nc.setSound(android.net.Uri.parse("android.resource://com.jsmart.store/raw/choki"),new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()); nm.createNotificationChannel(nc); }
+              if (android.os.Build.VERSION.SDK_INT >= 26){ NotificationChannel nc=new NotificationChannel("jsmart_choki","JS Mart",NotificationManager.IMPORTANCE_HIGH); nc.setSound(android.net.Uri.parse("android.resource://com.jsmart.courier/raw/choki"),new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()); nm.createNotificationChannel(nc); }
               if (android.os.Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("promo","JS Mart Promotions",NotificationManager.IMPORTANCE_HIGH));
               if (android.os.Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("order","JS Mart Orders",NotificationManager.IMPORTANCE_HIGH));
               if (android.os.Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("live","JS Mart Live",NotificationManager.IMPORTANCE_HIGH));
@@ -131,7 +131,7 @@ jobs:
               Intent it = new Intent(this, MainActivity.class); it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
               if(link!=null && !link.isEmpty()) it.putExtra("open_link", link);
               PendingIntent pi = PendingIntent.getActivity(this,0,it,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-              Notification n = new NotificationCompat.Builder(this,ch).setSmallIcon(R.drawable.ic_notification).setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.ic_launcher)).setContentTitle(title).setContentText(body).setStyle(new NotificationCompat.BigTextStyle().bigText(body)).setContentIntent(pi).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).setSound(android.net.Uri.parse("android.resource://com.jsmart.store/raw/choki")).setVibrate(new long[]{0,500,200,500}).build();
+              Notification n = new NotificationCompat.Builder(this,ch).setSmallIcon(R.drawable.ic_notification).setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.ic_launcher)).setContentTitle(title).setContentText(body).setStyle(new NotificationCompat.BigTextStyle().bigText(body)).setContentIntent(pi).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).setSound(android.net.Uri.parse("android.resource://com.jsmart.courier/raw/choki")).setVibrate(new long[]{0,500,200,500}).build();
               nm.notify((int)System.currentTimeMillis(), n);
             }
             @Override public void onNewToken(String token){
@@ -139,8 +139,8 @@ jobs:
             }
           }
           EOF
-          cat > app/src/main/java/com/jsmart/store/MainActivity.java <<'EOF'
-          package com.jsmart.store;
+          cat > app/src/main/java/com/jsmart/courier/MainActivity.java <<'EOF'
+          package com.jsmart.courier;
           import android.app.*;
           import android.content.ContentValues;
           import android.content.Intent;
@@ -257,14 +257,14 @@ jobs:
             }
             void showNotif(String t, String m) {
               NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-              if (Build.VERSION.SDK_INT >= 26){ NotificationChannel nc=new NotificationChannel("jsmart_choki","JS Mart",NotificationManager.IMPORTANCE_HIGH); nc.setSound(Uri.parse("android.resource://com.jsmart.store/raw/choki"),new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()); nm.createNotificationChannel(nc); }
+              if (Build.VERSION.SDK_INT >= 26){ NotificationChannel nc=new NotificationChannel("jsmart_choki","JS Mart",NotificationManager.IMPORTANCE_HIGH); nc.setSound(Uri.parse("android.resource://com.jsmart.courier/raw/choki"),new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()); nm.createNotificationChannel(nc); }
               if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("promo", "JS Mart Promotions", NotificationManager.IMPORTANCE_HIGH));
               if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("order", "JS Mart Orders", NotificationManager.IMPORTANCE_HIGH));
               if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("live", "JS Mart Live", NotificationManager.IMPORTANCE_HIGH));
               PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
               Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "jsmart_choki") : new Notification.Builder(this);
               b.setContentTitle(t).setContentText(m).setSmallIcon(R.drawable.ic_notification).setLargeIcon(BitmapFactory.decodeResource(getResources(),R.drawable.ic_launcher)).setContentIntent(pi).setAutoCancel(true);
-              b.setSound(Uri.parse("android.resource://com.jsmart.store/raw/choki"));
+              b.setSound(Uri.parse("android.resource://com.jsmart.courier/raw/choki"));
               b.setVibrate(new long[]{0,500,200,500});
               nm.notify((int) System.currentTimeMillis(), b.build());
             }
@@ -363,7 +363,7 @@ jobs:
           cat > app/src/main/res/xml/file_paths.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?><paths><cache-path name="share" path="share/"/><external-cache-path name="share_ext" path="share/"/><external-path name="external" path="."/><files-path name="files" path="."/></paths>
           EOF
-          sed -i 's/jsmart_choki"/jsmart_choki3"/g' app/src/main/java/com/jsmart/store/MyFirebaseService.java app/src/main/java/com/jsmart/store/MainActivity.java app/src/main/AndroidManifest.xml
+          sed -i 's/jsmart_choki"/jsmart_choki3"/g' app/src/main/java/com/jsmart/courier/MyFirebaseService.java app/src/main/java/com/jsmart/courier/MainActivity.java app/src/main/AndroidManifest.xml
           grep -rn jsmart_choki app/src/main/ || true
       - name: Build APK
         run: gradle assembleDebug --stacktrace
