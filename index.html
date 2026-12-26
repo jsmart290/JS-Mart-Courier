@@ -447,13 +447,13 @@ function setCourierLists(orders){
   }
   function sellerName(o){return o.sellerName||(o.seller&&o.seller.name)||o.seller||o.shop_name||'Seller';}
   function sellerLoc(o){return o.sellerLocation||(o.seller&&o.seller.location)||o.seller_location||o.shop_location||o.shop_city||'Seller Address';}
-  pickupProducts = orders.filter(o=>o.status=='to_receive'&&isMyOrder(o)).map(o=>{
+  pickupProducts = orders.filter(o=>['pending','pickup','to_receive'].includes(o.status)&&!o.pickedUp&&isMyOrder(o)).map(o=>{
     let s = parseLatLng(sellerLoc(o), o.sellerLat || 34.0151, o.sellerLng || 71.5249);
-    return {id:o.id, parcel:o.orderNo, trick:o.uid, addr:sellerName(o) + ' - ' + sellerLoc(o), sender:sellerName(o), phone:o.buyer ? o.buyer.phone : '', customer:o.buyer ? o.buyer.name : 'Customer', time:'Today', weight:'1 kg', lat:s.lat, lng:s.lng, _order:o};
+    return {id:o.id, parcel:o.orderNo, trick:o.uid, trackId:o.trackId||'', addr:sellerName(o) + ' - ' + sellerLoc(o), sender:sellerName(o), phone:o.buyer ? o.buyer.phone : '', customer:o.buyer ? o.buyer.name : 'Customer', time:'Today', weight:'1 kg', lat:s.lat, lng:s.lng, _order:o};
   });
   deliveryProducts = orders.filter(o=>o.status=='out_for_delivery'&&isMyOrder(o)).map(o=>{
     let b = parseLatLng(o.buyer ? o.buyer.location : '', o.buyerLat || 33.6844, o.buyerLng || 73.0479);
-    return {id:o.id, parcel:o.orderNo, trick:o.uid, addr:o.buyer ? o.buyer.location : 'Customer Address', weight:'1 kg', status:'Out for Delivery', phone:o.buyer ? o.buyer.phone : '', customer:o.buyer ? o.buyer.name : 'Customer', lat:b.lat, lng:b.lng, _order:o};
+    return {id:o.id, parcel:o.orderNo, trick:o.uid, trackId:o.trackId||'', addr:o.buyer ? o.buyer.location : 'Customer Address', weight:'1 kg', status:'Out for Delivery', phone:o.buyer ? o.buyer.phone : '', customer:o.buyer ? o.buyer.name : 'Customer', lat:b.lat, lng:b.lng, _order:o};
   });
   let keys=[...pickupProducts,...deliveryProducts].map(p=>p.parcel);
   if(seenCourierOrders!==null) keys.filter(k=>!seenCourierOrders.includes(k)).forEach(k=>sendFCMNotif('New Parcel',k+' is assigned to you'));
@@ -461,6 +461,13 @@ function setCourierLists(orders){
   showPickup(); showDelivery();
 }
 setInterval(loadCourierOrders, 10000);
+setInterval(function(){
+if(!deliveryProducts.length||!navigator.geolocation)return;
+navigator.geolocation.getCurrentPosition(function(pos){
+myLat=pos.coords.latitude;myLng=pos.coords.longitude;
+deliveryProducts.forEach(function(p){navDestParcel=p.parcel;sendLiveLocation();});
+},null,{enableHighAccuracy:true});
+},10000);
 let currentId=1, currentType="pickup";
 let stream=null, scanning=false;
 let pending = JSON.parse(localStorage.getItem('pendingScans') || "[]");
@@ -518,6 +525,7 @@ function startNavigation(destLat, destLng, parcel, addr, phone, customer, btn){
     document.getElementById('navRemain').innerText=d.toFixed(1)+" KM";
     document.getElementById('navETA').innerText=getETA(d);
     if(d<0.05){ document.getElementById('navRemain').innerText="🏁 Reached!"; }
+    sendLiveLocation();
   }, null, {enableHighAccuracy:true});
   setTimeout(()=>unlockBtn(btn),300);
 }
@@ -607,8 +615,8 @@ function doScan(mode,btn){
  let typed=document.getElementById('trickId').value.trim();
  if(mode=='camera'){ startCamera(); document.getElementById('scanResult').innerText="Point camera at QR code"; unlockBtn(btn); return; }
  if(!typed){ document.getElementById('scanResult').innerText="Enter Parcel ID"; unlockBtn(btn); return; }
- if(typed!==p.trick&&typed!==p.parcel&&typed!==String(p.id)){ document.getElementById('scanResult').innerText="Wrong ID - Scan the ID on the parcel"; unlockBtn(btn); return; }
- let now=new Date().toLocaleString(); let lat=p.lat,lng=p.lng;
+ if(typed!==p.trick&&typed!==p.parcel&&typed!==String(p.id)&&typed!==p.trackId){ document.getElementById('scanResult').innerText="Wrong ID - Scan the ID on the parcel"; unlockBtn(btn); return; }
+ let now=Date.now(); let lat=p.lat,lng=p.lng;
  if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(pos){ finishScan(pos.coords.latitude,pos.coords.longitude,now); unlockBtn(btn); }, function(){ finishScan(lat,lng,now); unlockBtn(btn); }, {enableHighAccuracy:true, timeout:5000}); } else { finishScan(lat,lng,now); unlockBtn(btn); }
 }
 function finishScan(lat,lng,now){
@@ -630,9 +638,9 @@ async function applyScan(data){
   let o=orders.find(x=>String(x.id)===String(data.id) || x.orderNo===data.parcel);
   if(o){
     if(!o.tracking) o.tracking=[];
-    o.tracking.push({status:data.status, label:data.status+' - '+data.parcel, time:data.time, lat:data.lat, lng:data.lng, courier:courierData.name||'', branch:courierData.branch_name||''});
-    if(data.status=='Picked Up'){ o.status='picked_up'; o.courierStatus='Your parcel has been picked up by courier'; }
-    if(data.status=='Delivered'){ o.status='to_rate'; o.courierStatus='Delivered'; o.deliveredAt=Date.now(); }
+    o.tracking.push({status:data.status, label:data.status=='Picked Up'?'Courier Has Picked Up Your Parcel':'Your Parcel Has Been Delivered', time:data.time, lat:data.lat, lng:data.lng, courier:courierData.name||'', branch:courierData.branch_name||''});
+    if(data.status=='Picked Up'){ o.pickedUp=true; o.status='to_receive'; o.courierStatus='Courier Has Picked Up Your Parcel'; }
+    if(data.status=='Delivered'){ o.status='delivered'; o.delivered=true; o.courierStatus='Delivered'; o.deliveredAt=Date.now(); }
     localStorage.setItem('JS_ORDERS',JSON.stringify(orders));
     try{
       await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"UPDATE orders SET data=? WHERE id=?",args:[{type:"text",value:JSON.stringify(o)},{type:"text",value:String(o.id)}]}}]})});
@@ -642,6 +650,23 @@ async function applyScan(data){
 }
 function syncPending(){ if(pending.length==0) return; pending.forEach(function(d){ applyScan(d); }); pending=[]; localStorage.setItem('pendingScans',JSON.stringify(pending)); }
 window.addEventListener('online', syncPending);
+let _lastLiveSend=0;
+async function sendLiveLocation(){
+if(Date.now()-_lastLiveSend<10000)return;
+_lastLiveSend=Date.now();
+let p=[...pickupProducts,...deliveryProducts].find(x=>x.parcel==navDestParcel);
+if(!p)return;
+try{
+let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM orders WHERE id=?",args:[{type:"text",value:String(p.id)}]}}]})});
+let j=await r.json();
+let row=j.results[0].response.result.rows[0];
+if(!row)return;
+let o=JSON.parse(row[0].value);
+o.courierLat=myLat;o.courierLng=myLng;o.courierLiveAt=Date.now();
+o.courierName=courierData.name||'';
+await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"UPDATE orders SET data=? WHERE id=?",args:[{type:"text",value:JSON.stringify(o)},{type:"text",value:String(p.id)}]}}]})});
+}catch(e){}
+}
 </script>
 </body>
 </html>
